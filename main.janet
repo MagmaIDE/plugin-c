@@ -3,8 +3,6 @@
 # those capabilities when it later fires.
 
 (semantic/register-provider "c" "treesitter")
-(semantic/register-provider "c" "lsp")
-
 (when-let [dir (dyn :magma/plugin-dir)]
   (dofile (string dir "/task_parser.janet")))
 
@@ -20,11 +18,7 @@
 
 # ── Formatting ───────────────────────────────────────────────────────────────
 
-(formatter/register "c"
-  {:command "clang-format"
-   :args @["-style=file" "--fallback-style=LLVM"]})
-
-# ── Switch source ↔ header (clangd + filename fallback) ──────────────────────
+# ── Switch source ↔ header ──────────────────────────────────────────────────
 
 (defn- c-counterpart-path [path]
   (cond
@@ -53,12 +47,9 @@
   (fn [&]
     (when-let [buf (buffer/current)]
       (when-let [path (buffer/path buf)]
-        (if (= :ready (get *lsp-servers* "c"))
-          (lsp/request "c" "textDocument/switchSourceHeader"
-                       (string "{\"uri\":\"file://" path "\"}"))
-          (if-let [target (c-counterpart-path path)]
+        (if-let [target (c-counterpart-path path)]
             (command/run "open-file" :path target)
-            (editor/echo "Current buffer is not a .c or .h file" "error")))))))
+            (editor/echo "Current buffer is not a .c or .h file" "error"))))))
 
 # ── Single-file compile, CMake configure, & doctor ───────────────────────────
 
@@ -80,7 +71,7 @@
 
 (command/define "c-doctor"
   (fn [&]
-    (def tools ["cc" "clang" "gcc" "clangd" "clang-format" "clang-tidy" "cmake" "make" "meson" "codelldb"])
+    (def tools ["cc" "clang" "gcc" "clang-tidy" "cmake" "make" "meson" "codelldb"])
     (def parts @[])
     (each t tools
       (def found (toolchain/find-extended t))
@@ -94,3 +85,5 @@
 (keymap/set "space c h" "c-switch-source-header" :c-mode)
 (keymap/set "space c b" "c-compile-current-file" :c-mode)
 (keymap/set "space c c" "c-cmake-configure" :c-mode)
+
+(dofile (string (dyn :magma/plugin-dir) "/intel.janet"))

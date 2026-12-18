@@ -11,10 +11,6 @@
    :entry "main.janet"
    :languages ["c"]
    :extensions {"c" ["c" "h"]}
-   :lsp {"c" {:markers ["compile_commands.json" "compile_flags.txt" "CMakeLists.txt" "Makefile" "meson.build"]
-              :single-file true
-              :server-key "clangd"
-              :args ["--background-index" "--clang-tidy" "--completion-style=detailed" "--header-insertion=iwyu"]}}
    :toolchains [{:id "c.cmake"
                  :language "c"
                  :detect ["CMakeLists.txt"]
